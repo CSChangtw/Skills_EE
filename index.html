@@ -62,7 +62,7 @@ nav.sec a:hover{background:var(--bg)}
 .hero figure img{display:block;width:100%;height:auto;border-radius:6px}
 .hero .meta{margin-top:18px;font-size:13.5px;color:#9aa8c2}
 </style>
-<section class="hero"><div class="in">
+<section class="hero" id="top"><div class="in">
 <div>
 <img class="badge" src="assets/icon/icon-192.png" alt="EE Python 圖標" width="112" height="112">
 <h1>電力電子工程技能庫</h1>
@@ -196,8 +196,56 @@ footer .in{max-width:1240px;margin:0 auto;padding:22px 20px;font-size:14px;color
     {t: "溫度量測", s: "temp", img: "temp_curve.jpg", d: "熱電偶（NIST ITS-90）、Pt100、NTC 換算與允差，比較法校正與不確定度，溫度曲線品質與分析、成對溫差、Zth 擬合。", a: "temp"}
   ];
   document.getElementById('cards').innerHTML = mods.map(m => `
-    <article class="card"><img src="assets/img/${m.img}" alt="${m.t}分析圖" loading="lazy">
+    <article class="card" id="m-${m.a}"><img src="assets/img/${m.img}" alt="${m.t}分析圖" loading="lazy">
     <div class="c"><h3>${m.t}</h3><div class="s">${m.s}</div><p>${m.d}</p><a class="m" href="manual.html#${m.a}">操作說明</a></div></article>`).join('');
+}
+</script>
+<button id="fab" aria-label="開啟頁面目錄" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+<div id="sheet" role="dialog" aria-label="頁面目錄"><div class="bd"></div><div class="pn"><p>頁面目錄</p><ol id="sheetlist"></ol></div></div>
+<style>
+#fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;width:56px;height:56px;border-radius:50%;border:0;background:var(--head);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;display:grid;place-items:center}
+#fab svg{width:24px;height:24px}
+#fab:focus-visible{outline:3px solid #d9480f;outline-offset:3px}
+#sheet{position:fixed;inset:0;z-index:50;display:none}
+#sheet.open{display:block}
+#sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+#sheet .pn{position:absolute;right:12px;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-height:72vh;overflow-y:auto;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 8px 10px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+@media(min-width:720px){#sheet .bd{background:transparent}#sheet .pn{left:auto;width:330px;right:18px}}
+#sheet .pn p{margin:0 12px 6px;font-size:13px;color:var(--mute)}
+#sheet ol{list-style:none;margin:0;padding:0}
+#sheet li{margin:0;padding:0;line-height:1.45}
+#sheet a{display:flex;gap:8px;padding:10px 14px;min-height:44px;align-items:center;color:var(--ink);text-decoration:none;border-radius:8px;font-size:15.5px}
+#sheet a:hover{background:var(--panel)}
+#sheet li.sub a{padding:7px 14px 7px 34px;min-height:38px;font-size:14px;color:var(--mute)}
+#sheet a .n{color:var(--term);font-variant-numeric:tabular-nums;min-width:2.2em}
+#sheet a.on{color:var(--term);font-weight:700;background:var(--panel)}
+#sheet li.ext a{border-top:1px solid var(--line);border-radius:0 0 8px 8px;margin-top:6px}
+</style>
+<script>
+{
+  const mods = [...document.querySelectorAll('#cards article')].map(a => ({id: a.id, text: a.querySelector('h3').textContent}));
+  const secs = [["top", "", "頁首"], ["modules", "1", "模組"], ["download", "2", "下載"], ["install", "3", "快速安裝"], ["req", "4", "需求與限制"], ["tree", "5", "檔案結構"]];
+  const items = [];
+  for (const [id, n, t] of secs) {
+    items.push(`<li><a href="#${id}" data-id="${id}"><span class="n">${n}</span>${t}</a></li>`);
+    if (id === "modules") mods.forEach((m, k) => items.push(`<li class="sub"><a href="#${m.id}" data-id="${m.id}"><span class="n">1.${k + 1}</span>${m.text}</a></li>`));
+  }
+  items.push(`<li class="ext"><a href="manual.html"><span class="n">↗</span>操作手冊</a></li>`);
+  const list = document.getElementById('sheetlist'); list.innerHTML = items.join('');
+  const fab = document.getElementById('fab'), sheet = document.getElementById('sheet');
+  const set = o => { sheet.classList.toggle('open', o); fab.setAttribute('aria-expanded', o); fab.setAttribute('aria-label', o ? '關閉頁面目錄' : '開啟頁面目錄');
+    if (o) { const on = list.querySelector('a.on'); if (on) on.scrollIntoView({block: 'nearest'}); } };
+  fab.addEventListener('click', () => set(!sheet.classList.contains('open')));
+  sheet.querySelector('.bd').addEventListener('click', () => set(false));
+  list.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) { set(false); fab.focus(); } });
+  const targets = [...list.querySelectorAll('a[data-id]')].map(a => [a, document.getElementById(a.dataset.id)]).filter(x => x[1]);
+  const mark = () => {
+    const y = scrollY + 140; let cur = targets[0];
+    for (const t of targets) if (t[1].getBoundingClientRect().top + scrollY <= y) cur = t;
+    targets.forEach(([a]) => a.classList.toggle('on', a === cur[0]));
+  };
+  addEventListener('scroll', mark, {passive: true}); mark();
 }
 </script>
 </body>
