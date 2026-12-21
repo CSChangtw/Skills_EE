@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://cschangtw.github.io/Skills_EE/assets/icon/icon-512.png">
 <meta name="theme-color" content="#14213d">
 
-<meta name="description" content="power-electronics-python：給 Claude 與 Gemini 使用的電力電子工程技能，涵蓋 DC-DC 設計、UPS 系統、台達電機組、中壓與變壓器、IGBT 與資料中心 UPS 分析。">
+<meta name="description" content="power-electronics-python：給 Claude 與 Gemini 使用的電力電子工程技能，涵蓋 DC-DC 設計、UPS 系統、台達電機組、中壓與變壓器、IGBT、資料中心 UPS 與高壓直流（HVDC）分析。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -66,15 +66,15 @@ nav.sec a:hover{background:var(--bg)}
 <div>
 <img class="badge" src="assets/icon/icon-192.png" alt="EE Python 圖標" width="112" height="112">
 <h1>電力電子工程技能庫</h1>
-<p><code style="color:#f3c28f">power-electronics-python</code> 是給 <b>Claude</b> 與 <b>Gemini</b> 使用的技能包。12 支 Python 腳本與 6 份參考文件，處理 DC-DC 設計、UPS 系統與台達電機組、中壓與變壓器、IGBT 和資料中心 UPS 的計算、模擬與診斷。</p>
+<p><code style="color:#f3c28f">power-electronics-python</code> 是給 <b>Claude</b> 與 <b>Gemini</b> 使用的技能包。13 支 Python 腳本與 7 份參考文件，處理 DC-DC 設計、UPS 系統與台達電機組、中壓與變壓器、IGBT、資料中心 UPS 及 240／380／800 VDC 高壓直流配電的計算、模擬與診斷。</p>
 <div class="btns">
 <a class="btn p" href="manual.html">操作手冊</a>
 <a class="btn s" href="dist/power-electronics-python.zip">下載 Claude 版</a>
 <a class="btn o" href="dist/power-electronics-python-gemini.zip">下載 Gemini 版</a>
 </div>
-<div class="meta">v5　·　2026-12　·　腳本皆附自我測試</div>
+<div class="meta">v6　·　2026-12　·　腳本皆附自我測試</div>
 </div>
-<figure><img src="assets/img/map.jpg" alt="模組地圖：六組腳本與資料串接方向" width="1210" height="616"></figure>
+<figure><img src="assets/img/map.jpg" alt="模組地圖：七組腳本與資料串接方向" width="1210" height="616"></figure>
 </div></section>
 
 <style>
@@ -93,7 +93,7 @@ h2{font-size:clamp(24px,3.2vw,31px);line-height:1.2;margin:0 0 6px}
 </style>
 <main>
 <section class="b" id="modules">
-<h2>六個模組</h2>
+<h2>七個模組</h2>
 <p class="sub">每個模組可單獨使用。在對話中描述問題並附上資料，AI 助理會選用對應腳本；也可以在自己電腦上直接執行。</p>
 <div class="cards" id="cards"></div>
 </section>
@@ -111,9 +111,9 @@ td a{font-weight:700}
 <h2>下載</h2>
 <p class="sub">兩個版本的腳本與參考文件相同，差別在壓縮結構。請依使用的 AI 平台選擇。</p>
 <table class="stack"><thead><tr><th>檔案</th><th>平台</th><th>壓縮結構</th><th>大小</th></tr></thead><tbody>
-<tr><td data-l="檔案"><a href="dist/power-electronics-python.zip">power-electronics-python.zip</a></td><td data-l="平台">Claude 網頁版、桌面版、手機版、Claude Code</td><td data-l="壓縮結構">第一層為 <code>power-electronics-python/</code> 資料夾</td><td data-l="大小">208 KB</td></tr>
-<tr><td data-l="檔案"><a href="dist/power-electronics-python.skill">power-electronics-python.skill</a></td><td data-l="平台">Claude（同上，副檔名不同）</td><td data-l="壓縮結構">同上</td><td data-l="大小">208 KB</td></tr>
-<tr><td data-l="檔案"><a href="dist/power-electronics-python-gemini.zip">power-electronics-python-gemini.zip</a></td><td data-l="平台">Gemini 網頁版、Gemini Enterprise、Gemini CLI</td><td data-l="壓縮結構"><code>SKILL.md</code> 在根目錄，另含 Gemini 執行環境說明</td><td data-l="大小">208 KB</td></tr>
+<tr><td data-l="檔案"><a href="dist/power-electronics-python.zip">power-electronics-python.zip</a></td><td data-l="平台">Claude 網頁版、桌面版、手機版、Claude Code</td><td data-l="壓縮結構">第一層為 <code>power-electronics-python/</code> 資料夾</td><td data-l="大小">164 KB</td></tr>
+<tr><td data-l="檔案"><a href="dist/power-electronics-python.skill">power-electronics-python.skill</a></td><td data-l="平台">Claude（同上，副檔名不同）</td><td data-l="壓縮結構">同上</td><td data-l="大小">164 KB</td></tr>
+<tr><td data-l="檔案"><a href="dist/power-electronics-python-gemini.zip">power-electronics-python-gemini.zip</a></td><td data-l="平台">Gemini 網頁版、Gemini Enterprise、Gemini CLI</td><td data-l="壓縮結構"><code>SKILL.md</code> 在根目錄，另含 Gemini 執行環境說明</td><td data-l="大小">164 KB</td></tr>
 </tbody></table>
 <div class="note"><p><b class="k">Gemini 網頁版不接受 <code>.skill</code>，也不接受 SKILL.md 位於子資料夾的 zip。</b>請上傳 Gemini 版。</p></div>
 </section>
@@ -139,7 +139,8 @@ td a{font-weight:700}
 <pre style="background:var(--codebg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:13.5px">cd power-electronics-python/scripts
 python ups_analyze.py --selftest
 python delta_ups.py selftest
-python transformer.py selftest</pre>
+python transformer.py selftest
+python hvdc.py selftest</pre>
 </section>
 
 <section class="b" id="req">
@@ -165,8 +166,8 @@ python transformer.py selftest</pre>
 ├── assets/img/                 首頁圖片
 └── power-electronics-python/   技能原始碼
     ├── SKILL.md
-    ├── scripts/                12 支 Python 腳本
-    ├── references/             6 份參考文件
+    ├── scripts/                13 支 Python 腳本
+    ├── references/             7 份參考文件
     └── assets/                 Modbus 暫存器表範本</pre>
 </section>
 </main>
@@ -175,7 +176,7 @@ python transformer.py selftest</pre>
 footer{border-top:1px solid var(--line);background:var(--panel)}
 footer .in{max-width:1240px;margin:0 auto;padding:22px 20px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 </style>
-<footer><div class="in"><span>Skills_EE　·　power-electronics-python v5</span><span><a href="https://github.com/CSChangtw/Skills_EE">github.com/CSChangtw/Skills_EE</a></span></div></footer>
+<footer><div class="in"><span>Skills_EE　·　power-electronics-python v6</span><span><a href="https://github.com/CSChangtw/Skills_EE">github.com/CSChangtw/Skills_EE</a></span></div></footer>
 
 <script>
 {
@@ -185,7 +186,8 @@ footer .in{max-width:1240px;margin:0 auto;padding:22px 20px;font-size:14px;color
     {t: "台達電機組", s: "delta_ups", img: "delta_trend.jpg", d: "Ultron、Modulon 機組的 SNMP 快照、趨勢、事件紀錄與 Modbus 讀取，對照型錄規格診斷。", a: "delta"},
     {t: "中壓與變壓器", s: "transformer · mv_system", img: "tcc.jpg", d: "變壓器效率、K-factor 降額、短路電流、熱點老化、DGA，以及保護協調與 IEEE 519 諧波評估。", a: "mv"},
     {t: "IGBT", s: "igbt", img: "igbt.jpg", d: "2 階、NPC、TNPC 橋臂元件損失、接面溫度、功率循環壽命與 VCE 健康監測。", a: "igbt"},
-    {t: "資料中心 UPS", s: "dc_ups_perf", img: "dc.jpg", d: "N+1、2N、DR 等架構的效率、能耗、碳排、局部 PUE、可用度與 ECO 模式比較。", a: "dc"}
+    {t: "資料中心 UPS", s: "dc_ups_perf", img: "dc.jpg", d: "N+1、2N、DR 等架構的效率、能耗、碳排、局部 PUE、可用度與 ECO 模式比較。", a: "dc"},
+    {t: "高壓直流 HVDC", s: "hvdc", img: "hvdc_fault.jpg", d: "240／380／800 VDC 供電鏈效率與銅量、IEC 61660-1 直流短路、NFPA 70E 直流電弧、DC bus 電容、絕緣電阻量測與母線錄波除錯。", a: "hvdc"}
   ];
   document.getElementById('cards').innerHTML = mods.map(m => `
     <article class="card"><img src="assets/img/${m.img}" alt="${m.t}分析圖" loading="lazy">

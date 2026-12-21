@@ -1,6 +1,6 @@
 ---
 name: power-electronics-python
-description: 撰寫電力電子 Python 程式——DC-DC 轉換器（Buck、Boost、Buck-Boost、Flyback）設計、開關模擬、Type II/III 補償器、損失效率；以及高壓三相 UPS 之分析、評估與除錯：電池組與備援時間、DC bus、三相反流器＋LC 濾波模擬、錄波 CSV 之 THD／不平衡／DC bus 漣波／切換暫態分析、IEC 62040-3 動態性能分類、故障診斷；台達電（Delta）Ultron／Modulon（HPH、DPH 等）機組之 SNMP／Modbus／事件紀錄分析；中壓受電與變壓器（效率、K-factor、短路、熱點老化、DGA、保護協調、IEEE 519）；IGBT 損失、接面溫度與功率循環壽命；資料中心 UPS 冗餘架構、可用度、效率與碳排。凡提到電力電子、SMPS、轉換器、反流器、PWM、補償器、效率，或 UPS、不斷電系統、電池備援時間、示波器錄波分析、輸出 THD、靜態開關切換時間、UPS 故障排除、台達 UPS、InsightPower、SNMP MIB 2254、中壓、變壓器、DGA、油中氣體、保護協調、電驛、諧波管制、IGBT、功率模組、接面溫度、壽命、資料中心、2N、N+1、可用度、PUE、ECO 模式，要用 Python 計算、模擬或分析時，即使未明說「技能」也應使用。
+description: 撰寫電力電子 Python 程式——DC-DC 轉換器（Buck、Boost、Buck-Boost、Flyback）設計、開關模擬、Type II/III 補償器、損失效率；以及高壓三相 UPS 之分析、評估與除錯：電池組與備援時間、DC bus、三相反流器＋LC 濾波模擬、錄波 CSV 之 THD／不平衡／DC bus 漣波／切換暫態分析、IEC 62040-3 動態性能分類、故障診斷；台達電（Delta）Ultron／Modulon（HPH、DPH 等）機組之 SNMP／Modbus／事件紀錄分析；中壓受電與變壓器（效率、K-factor、短路、熱點老化、DGA、保護協調、IEEE 519）；IGBT 損失、接面溫度與功率循環壽命；資料中心 UPS 冗餘架構、可用度、效率與碳排；資料中心高壓直流（240／336／380／800 VDC）供電鏈效率、線徑與銅量、直流短路、直流電弧、DC bus 電容與絕緣監測、母線錄波除錯。凡提到電力電子、SMPS、轉換器、反流器、PWM、補償器、效率，或 UPS、不斷電系統、電池備援時間、示波器錄波分析、輸出 THD、靜態開關切換時間、UPS 故障排除、台達 UPS、InsightPower、SNMP MIB 2254、中壓、變壓器、DGA、油中氣體、保護協調、電驛、諧波管制、IGBT、功率模組、接面溫度、壽命、資料中心、2N、N+1、可用度、PUE、ECO 模式、高壓直流、HVDC、800 VDC、380 VDC、240 VDC、直流配電、SST、直流短路、IEC 61660、直流電弧、絕緣監測、IMD，要用 Python 計算、模擬或分析時，即使未明說「技能」也應使用。
 ---
 
 # 電力電子 Python 程式撰寫
@@ -140,6 +140,27 @@ IGBT 與資料中心工作要點：
 - **可用度**為簡化穩態模型，與 Uptime Tier 認證不同；高冗餘架構結果受共因 β 主導時要明說。
 - **串接**：`delta_ups.py trend` 負載成長率 → `compare --growth`；`ups_analyze.py` 實測效率 → `fit`；`igbt.py` 半導體損失 → 整機效率拆解。
 
+## 高壓直流（HVDC）配電模組（`hvdc.py`）
+
+先讀 `references/hvdc.md`（電壓等級與標準、效率鏈、線徑、IEC 61660-1 短路方法、保護選用、NFPA 70E 直流電弧、保持時間與脈動負載、不平衡電橋絕緣量測、錄波故障對照、須由使用者提供之資料）。
+
+| 子指令 | 功能 |
+|---|---|
+| `arch --load-kw 1000 --length 60 --drop 1` | AC UPS、240／380 VDC、800 VDC（SST）供電鏈效率、配電線損、年損失、電費、冷卻、碳排；`--template`／`--config` 以型錄值覆寫 |
+| `cable --p-kw --v --length --drop [--compare]` | 直流饋線電流、迴路電阻、壓降、線損、標稱截面；54 VDC／415 VAC／240／380／800 VDC 銅量比較 |
+| `fault --battery E,R,L --cap C,R,L,V0 --rect I,tr` | 部分短路電流疊加之數值解：ip、tp、Ik、τ1、τ2、di/dt、I²t、L/R；對照斷路器 Icu、額定時間常數、熔絲 I²t |
+| `arc --v --ibf --t [--box 3]` | NFPA 70E Annex D 最大功率法入射能量與電弧閃絡邊界 |
+| `holdup` | 保持時間電容、AI 脈動負載緩衝能量、負載步階 dV/dt |
+| `imd --u --v1 --v2 --ra [--rb]` | 不平衡電橋兩次量測反解正負極對地絕緣電阻、判定劣化極性 |
+| `log --data bus.csv --vnom 800` | DC bus 漣波、欠壓／過壓、負載步階壓降與恢復、對地電壓不對稱趨勢 |
+
+高壓直流工作要點：
+- **級效率、電池內阻、整流器限流值、斷路器 DC 額定只取自使用者資料或型錄**；預設值為示意，交付時明說。
+- **短路先看電容器組**：峰值常在 µs–ms 內由電容主導，機械式斷路器來不及動作；斷路器須同時核對 DC 遮斷容量與額定時間常數（L/R）。
+- **直流電弧之最大功率法為保守上限**，報告須寫明方法、工作距離、清除時間與箱體倍率。
+- **接地方式先確認**（浮接、中點高阻、單極接地），它決定故障路徑與對地電壓判讀。
+- **串接**：`fault` 之 Ik → `arc --ibf`、電纜短路熱穩定；`log` 對地不對稱 → `imd` 量化；效率點可先用 `dc_ups_perf.py fit` 建模。
+
 ## 撰寫新程式的準則
 
 - **單位一律 SI**（H、F、Hz、s），輸出時才轉工程前綴；變數名帶物理意義（`dIL`、`Vsw_pk`）。
@@ -175,6 +196,7 @@ IGBT 與資料中心工作要點：
 
 - `references/formulas.md`：轉換比、DCM 邊界、選值公式、小信號模型、k-factor、PCM、損失模型、反流器 PWM/Clarke/Park/THD，附文獻清單。撰寫腳本未涵蓋之計算前先查此檔。
 - `references/libraries.md`：PySpice/ngspice、spicelib/PyLTSpice、python-control、motulator 等外部套件的適用時機與安裝注意事項。需要 SPICE 級或馬達驅動模擬時讀此檔。
+- `references/hvdc.md`：資料中心高壓直流（240／336／380／800 VDC）之標準、效率鏈、線徑、IEC 61660-1 直流短路、保護選用、直流電弧、DC bus 電容、絕緣監測與錄波故障對照。凡高壓直流工作先讀此檔。
 - `references/igbt_dc.md`：UPS 功率級拓樸與 IGBT 應力、損失與熱模型、Semikron Danfoss 功率循環模型係數與適用範圍、壽終判定、資料中心效率模型、可用度模型、ECO 與碳排。凡 IGBT 或資料中心 UPS 性能工作先讀此檔。
 - `references/mv_transformer.md`：中壓受電架構、變壓器公式、IEC 60076-7 熱模型與老化、DGA（Duval／IEC 比值）、試驗參考值、保護協調原則、IEEE 519 與電容器諧振、須由使用者提供之資料。凡中壓或變壓器工作先讀此檔。
 - `references/delta.md`：台達三相 UPS 型錄規格、SNMP MIB（企業號 2254）結構、Modbus 卡位址區段、雙電池組與模組冗餘等特有檢查、現場流程與限制。凡台達機組工作先讀此檔。
