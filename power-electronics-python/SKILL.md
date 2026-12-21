@@ -1,6 +1,6 @@
 ---
 name: power-electronics-python
-description: 撰寫電力電子 Python 程式——DC-DC 轉換器（Buck、Boost、Buck-Boost、Flyback）設計、開關模擬、Type II/III 補償器、損失效率；以及高壓三相 UPS 之分析、評估與除錯：電池組與備援時間、DC bus、三相反流器＋LC 濾波模擬、錄波 CSV 之 THD／不平衡／DC bus 漣波／切換暫態分析、IEC 62040-3 動態性能分類、故障診斷；台達電（Delta）Ultron／Modulon（HPH、DPH 等）機組之 SNMP／Modbus／事件紀錄分析；中壓受電與變壓器（效率、K-factor、短路、熱點老化、DGA、保護協調、IEEE 519）；IGBT 損失、接面溫度與功率循環壽命；資料中心 UPS 冗餘架構、可用度、效率與碳排；資料中心高壓直流（240／336／380／800 VDC）供電鏈效率、線徑與銅量、直流短路、直流電弧、DC bus 電容與絕緣監測、母線錄波除錯；見證工廠測試（WFT／FAT）與安規測試（耐壓、絕緣電阻、接地連續性、接觸電流）結果判定、溫升與電池放電試驗分析、缺失清單與問題判識。凡提到電力電子、SMPS、轉換器、反流器、PWM、補償器、效率，或 UPS、不斷電系統、電池備援時間、示波器錄波分析、輸出 THD、靜態開關切換時間、UPS 故障排除、台達 UPS、InsightPower、SNMP MIB 2254、中壓、變壓器、DGA、油中氣體、保護協調、電驛、諧波管制、IGBT、功率模組、接面溫度、壽命、資料中心、2N、N+1、可用度、PUE、ECO 模式、高壓直流、HVDC、800 VDC、380 VDC、240 VDC、直流配電、SST、直流短路、IEC 61660、直流電弧、絕緣監測、IMD、WFT、FAT、見證測試、出廠測試、安規、耐壓、Hipot、絕緣電阻、接地連續性、接觸電流、溫升試驗、放電試驗、ITP，要用 Python 計算、模擬或分析時，即使未明說「技能」也應使用。
+description: 撰寫電力電子 Python 程式——DC-DC 轉換器（Buck、Boost、Buck-Boost、Flyback）設計、開關模擬、Type II/III 補償器、損失效率；以及高壓三相 UPS 之分析、評估與除錯：電池組與備援時間、DC bus、三相反流器＋LC 濾波模擬、錄波 CSV 之 THD／不平衡／DC bus 漣波／切換暫態分析、IEC 62040-3 動態性能分類、故障診斷；台達電（Delta）Ultron／Modulon（HPH、DPH 等）機組之 SNMP／Modbus／事件紀錄分析；中壓受電與變壓器（效率、K-factor、短路、熱點老化、DGA、保護協調、IEEE 519）；IGBT 損失、接面溫度與功率循環壽命；資料中心 UPS 冗餘架構、可用度、效率與碳排；資料中心高壓直流（240／336／380／800 VDC）供電鏈效率、線徑與銅量、直流短路、直流電弧、DC bus 電容與絕緣監測、母線錄波除錯；見證工廠測試（WFT／FAT）與安規測試（耐壓、絕緣電阻、接地連續性、接觸電流）結果判定、溫升與電池放電試驗分析、缺失清單與問題判識；示波器波形（讀檔、量測品質、脈波參數、振鈴、開關損失、漣波）；溫度感測器換算、校正不確定度、溫度曲線與 Zth 分析。凡提到電力電子、SMPS、轉換器、反流器、PWM、補償器、效率，或 UPS、不斷電系統、電池備援時間、示波器錄波分析、輸出 THD、靜態開關切換時間、UPS 故障排除、台達 UPS、InsightPower、SNMP MIB 2254、中壓、變壓器、DGA、油中氣體、保護協調、電驛、諧波管制、IGBT、功率模組、接面溫度、壽命、資料中心、2N、N+1、可用度、PUE、ECO 模式、高壓直流、HVDC、800 VDC、380 VDC、240 VDC、直流配電、SST、直流短路、IEC 61660、直流電弧、絕緣監測、IMD、WFT、FAT、見證測試、出廠測試、安規、耐壓、Hipot、絕緣電阻、接地連續性、接觸電流、溫升試驗、放電試驗、ITP、示波器、波形、雙脈衝、Eon、Eoff、振鈴、漣波、熱電偶、Pt100、NTC、溫度校正、測溫、溫度曲線、Zth，要用 Python 計算、模擬或分析時，即使未明說「技能」也應使用。
 ---
 
 # 電力電子 Python 程式撰寫
@@ -180,6 +180,41 @@ WFT／安規工作要點：
 - 本工具判讀紀錄，不取代見證人員現場確認；交付時列出需調閱之原始資料。
 - **串接**：動態錄波用 `ups_analyze.py` 判 Class；效率點同時餵 `dc_ups_perf.py fit`；溫升超限可用 `igbt.py` 拆解損失。
 
+## 示波器波形分析模組（`scope.py`）
+
+先讀 `references/scope.md`（支援格式、量測品質檢核、IEEE 181 參數定義、振鈴與寄生參數、IEC 60747-9 積分界限與 deskew、漣波量測條件）。
+
+| 子指令 | 功能 |
+|---|---|
+| `info` | 讀 Tektronix（CSV、ISF）、Keysight、Rigol、LeCroy、Yokogawa、一般 CSV |
+| `check --bw --probe-bw` | 削波、量化階、邊緣取樣點、系統頻寬限制、混疊、時間軸 |
+| `meas --ch` | 狀態位準、振幅、頻率、工作週期、上升／下降時間（含頻寬修正）、過衝、安定時間 |
+| `ring --ch --c` | 振鈴頻率、阻尼比、Q，由已知 C 推寄生 L |
+| `switch --v --i [--vg] --deskew` | Eon／Eoff、dv/dt、di/dt、電壓過衝、電流尖峰、deskew 敏感度 |
+| `ripple --ch --bwl --fsw`／`fft --f0` | 限頻漣波、開關漣波與尖峰分離、頻譜、THD |
+
+示波器工作要點：
+- **先 `check` 再量測**：削波、取樣不足或頻寬受限時，先要求重測，不要硬算。
+- **開關能量必須說明積分界限與 deskew**；與型錄比較時確認製造商定義一致。
+- UPS 三相錄波改用 `ups_analyze.py`；長時 DC bus 錄波改用 `hvdc.py log`。
+
+## 溫度量測模組（`temp.py`）
+
+先讀 `references/temperature.md`（NIST ITS-90 熱電偶、IEC 60751 CVD、NTC、允差等級、比較法校正與 GUM 不確定度、曲線品質與分析、Zth）。
+
+| 子指令 | 功能 |
+|---|---|
+| `convert --sensor K/J/T/E/N/R/S/B/PT100/NTC` | 讀值 ↔ 溫度、冷接點補償、塞貝克係數、允差等級 |
+| `shfit` | NTC Steinhart–Hart 擬合 |
+| `cal --data --model` | 比較法校正：誤差、修正式（offset／linear／quad／CVD）、不確定度預算、PASS／FAIL／UNDECIDED |
+| `curve --data [--pair A:B:限值]` | 資料品質（斷線、尖峰、凍結、缺口）、升降溫率、到達與穩定時間、一階外插、成對溫差、均勻度、套用校正 |
+| `zth --data --power [--cooling]` | 加熱／冷卻曲線擬合 Foster 網路，輸出可填入 `igbt.py` |
+
+溫度工作要點：
+- **允差與限值依標準或專案規定**；巨積混凝土溫差、升溫率限值以施工規範為準。
+- **校正結論須附不確定度**；接近允差時判 UNDECIDED，不可直接判合格。
+- **串接**：`cal --save-coef` → `curve --cal`；`curve` 之溫升 → `wft.py heatrun`；`zth` → `igbt.py`。
+
 ## 撰寫新程式的準則
 
 - **單位一律 SI**（H、F、Hz、s），輸出時才轉工程前綴；變數名帶物理意義（`dIL`、`Vsw_pk`）。
@@ -215,6 +250,8 @@ WFT／安規工作要點：
 
 - `references/formulas.md`：轉換比、DCM 邊界、選值公式、小信號模型、k-factor、PCM、損失模型、反流器 PWM/Clarke/Park/THD，附文獻清單。撰寫腳本未涵蓋之計算前先查此檔。
 - `references/libraries.md`：PySpice/ngspice、spicelib/PyLTSpice、python-control、motulator 等外部套件的適用時機與安裝注意事項。需要 SPICE 級或馬達驅動模擬時讀此檔。
+- `references/scope.md`：示波器檔案格式、量測品質、IEEE 181 參數、振鈴、IEC 60747-9 開關能量與 deskew、漣波量測。凡示波器波形分析先讀此檔。
+- `references/temperature.md`：熱電偶／Pt100／NTC 換算、允差、比較法校正與不確定度、溫度曲線分析、Zth 擬合。凡溫度量測或校正工作先讀此檔。
 - `references/wft.md`：見證工廠測試與安規測試之項目、紀錄格式、判定規則（含 ILAC-G8 保護帶）、缺失等級、資料完整性、溫升與電池判讀、問題判識對照。凡 WFT／FAT、出廠測試或安規測試紀錄分析先讀此檔。
 - `references/hvdc.md`：資料中心高壓直流（240／336／380／800 VDC）之標準、效率鏈、線徑、IEC 61660-1 直流短路、保護選用、直流電弧、DC bus 電容、絕緣監測與錄波故障對照。凡高壓直流工作先讀此檔。
 - `references/igbt_dc.md`：UPS 功率級拓樸與 IGBT 應力、損失與熱模型、Semikron Danfoss 功率循環模型係數與適用範圍、壽終判定、資料中心效率模型、可用度模型、ECO 與碳排。凡 IGBT 或資料中心 UPS 性能工作先讀此檔。
