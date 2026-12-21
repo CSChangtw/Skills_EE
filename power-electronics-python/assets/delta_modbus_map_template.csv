@@ -1,0 +1,11 @@
+# 台達 UPS Modbus 卡（Modbus Card／Mini MODBUS Card）暫存器表範本 — 供 delta_ups.py modbus 使用
+# 來源：Delta Mini MODBUS Card User Manual 第 3 章（https://datacenter-softwarecenter.deltaww.com/Download/UPS/Manual/Mini_Modbus_Card_Manual.pdf）
+# 手冊之位址區段：Discrete Inputs 0x0100–0x012F（功能碼 0x02，告警旗標）；Coils 0x0200–0x020F（控制，本模組禁止）；
+#                Holding Registers 0x0300–0x0321（0x03 設定值，可唯讀）；Input Registers 0x0400–0x051C（0x04 量測與狀態）
+# 讀值 0xFFFF 表示該 UPS 不支援此位址。各機種支援位址不同，請依手冊表格逐列補齊，並以實機讀值核對比例。
+# 安全限制：func 僅允許 2、3、4（唯讀）；寫入功能碼（5、6、15、16）會被程式拒絕。
+# 下列僅預填已查證之位址，其餘請自行依手冊轉錄（canonical 欄位請用 delta_ups.py 之名稱，例如 out_v_1、bat_v_pos、out_load_pct_1）。
+func,address,name,canonical,scale,type,unit,note
+4,0x0405,Rating VA,rating_va,10,u16,VA,手冊單位 10 VA
+4,0x0432,Input Voltage 1,in_v_1,0.1,u16,V,手冊單位 0.1 V
+4,0x051C,UPS Connection Status,ups_connection,1,u16,,0x051C 連線狀態（數值意義依手冊）

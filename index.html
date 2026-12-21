@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電力電子工程技能庫 Skills_EE</title>
+<meta name="description" content="power-electronics-python：給 Claude 與 Gemini 使用的電力電子工程技能，涵蓋 DC-DC 設計、UPS 系統、台達電機組、中壓與變壓器、IGBT 與資料中心 UPS 分析。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1218);--ink:light-dark(#1d2433,#e6e8ee);--mute:light-dark(#5b6472,#9aa3b2);--line:light-dark(#e3e6ec,#262c37);--panel:light-dark(#f5f7fa,#161b24);--term:light-dark(#1f4fb5,#7ea6ff);--key:light-dark(#d9480f,#ff8a5c);--link:light-dark(#7b2cbf,#c792ff);--code:light-dark(#8b4513,#d9a066);--codebg:light-dark(#fbf6f0,#1d1914);--head:light-dark(#10213f,#0a0f18)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:110px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+b.t{color:var(--term);font-weight:700}b.k{color:var(--key);font-weight:700}
+a{color:var(--link);text-underline-offset:3px}
+code,pre{font-family:"JetBrains Mono","Noto Sans TC",monospace;color:var(--code)}
+code{font-size:.9em;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:20;background:var(--head);color:#fff;border-bottom:3px solid #d9480f}
+header .bar{max-width:1240px;margin:0 auto;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:16px}
+header .brand{font-weight:700;font-size:17px;white-space:nowrap}
+header .gh{color:#fff;font-size:14px;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:6px;white-space:nowrap}
+nav.sec{background:var(--panel);border-bottom:1px solid var(--line)}
+nav.sec .scroll{max-width:1240px;margin:0 auto;display:flex;gap:4px;padding:6px 14px}
+nav.sec a{flex:none;color:var(--ink);text-decoration:none;font-size:14.5px;padding:8px 12px;border-radius:6px;min-height:40px;display:flex;align-items:center}
+nav.sec a:hover{background:var(--bg)}
+@media(min-width:900px){nav.sec{position:sticky;top:59px;z-index:19}}
+</style>
+<header><div class="bar"><div class="brand">電力電子•Skills_EE</div><a class="gh" href="https://github.com/cschangtw/skills_ee">GitHub</a></div></header>
+<nav class="sec" aria-label="頁內導覽"><div class="scroll"><a href="#modules">模組</a><a href="#download">下載</a><a href="#install">快速安裝</a><a href="#req">需求與限制</a><a href="#tree">檔案結構</a><a href="manual.html">操作手冊</a></div></nav>
+
+<style>
+.hero{background:var(--head);color:#fff}
+.hero .in{max-width:1240px;margin:0 auto;padding:40px 20px 44px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.hero .in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;padding:56px 20px 60px}}
+.hero h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 14px;font-weight:900}
+.hero p{color:#c9d3e6;font-size:17.5px;margin:0 0 22px;max-width:36em}
+.hero p b{color:#9ec0ff}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:8px;font-weight:700;text-decoration:none;font-size:15.5px}
+.btn.p{background:#d9480f;color:#fff}.btn.s{background:#fff;color:#10213f}.btn.o{border:1.5px solid rgba(255,255,255,.5);color:#fff}
+.btn:focus-visible{outline:3px solid #9ec0ff;outline-offset:2px}
+.hero figure{margin:0;background:#fff;border-radius:12px;padding:10px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.hero figure img{display:block;width:100%;height:auto;border-radius:6px}
+.hero .meta{margin-top:18px;font-size:13.5px;color:#9aa8c2}
+</style>
+<section class="hero"><div class="in">
+<div>
+<h1>電力電子工程技能庫</h1>
+<p><code style="color:#f3c28f">power-electronics-python</code> 是給 <b>Claude</b> 與 <b>Gemini</b> 使用的技能包。12 支 Python 腳本與 6 份參考文件，處理 DC-DC 設計、UPS 系統與台達電機組、中壓與變壓器、IGBT 和資料中心 UPS 的計算、模擬與診斷。</p>
+<div class="btns">
+<a class="btn p" href="manual.html">操作手冊</a>
+<a class="btn s" href="dist/power-electronics-python.zip">下載 Claude 版</a>
+<a class="btn o" href="dist/power-electronics-python-gemini.zip">下載 Gemini 版</a>
+</div>
+<div class="meta">v5　·　2026-12　·　腳本皆附自我測試</div>
+</div>
+<figure><img src="assets/img/map.jpg" alt="模組地圖：六組腳本與資料串接方向" width="1210" height="616"></figure>
+</div></section>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:0 20px 60px}
+section.b{padding-top:48px}
+h2{font-size:clamp(24px,3.2vw,31px);line-height:1.2;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.cards{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.card img{display:block;width:100%;aspect-ratio:16/8.5;object-fit:cover;object-position:top;border-bottom:1px solid var(--line);background:#fff}
+.card .c{padding:14px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{margin:0;font-size:19px}
+.card .s{font:13px "JetBrains Mono",monospace;color:var(--code)}
+.card p{margin:4px 0 8px;font-size:15px;color:var(--ink)}
+.card a.m{margin-top:auto;font-size:14.5px}
+</style>
+<main>
+<section class="b" id="modules">
+<h2>六個模組</h2>
+<p class="sub">每個模組可單獨使用。在對話中描述問題並附上資料，AI 助理會選用對應腳本；也可以在自己電腦上直接執行。</p>
+<div class="cards" id="cards"></div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel)}
+td a{font-weight:700}
+.note{border-left:4px solid var(--key);background:light-dark(#fff4ee,#24170f);padding:12px 16px;border-radius:0 8px 8px 0;margin:18px 0}
+.note p{margin:4px 0}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute);font-size:12.5px}}
+</style>
+<section class="b" id="download">
+<h2>下載</h2>
+<p class="sub">兩個版本的腳本與參考文件相同，差別在壓縮結構。請依使用的 AI 平台選擇。</p>
+<table class="stack"><thead><tr><th>檔案</th><th>平台</th><th>壓縮結構</th><th>大小</th></tr></thead><tbody>
+<tr><td data-l="檔案"><a href="dist/power-electronics-python.zip">power-electronics-python.zip</a></td><td data-l="平台">Claude 網頁版、桌面版、手機版、Claude Code</td><td data-l="壓縮結構">第一層為 <code>power-electronics-python/</code> 資料夾</td><td data-l="大小">208 KB</td></tr>
+<tr><td data-l="檔案"><a href="dist/power-electronics-python.skill">power-electronics-python.skill</a></td><td data-l="平台">Claude（同上，副檔名不同）</td><td data-l="壓縮結構">同上</td><td data-l="大小">208 KB</td></tr>
+<tr><td data-l="檔案"><a href="dist/power-electronics-python-gemini.zip">power-electronics-python-gemini.zip</a></td><td data-l="平台">Gemini 網頁版、Gemini Enterprise、Gemini CLI</td><td data-l="壓縮結構"><code>SKILL.md</code> 在根目錄，另含 Gemini 執行環境說明</td><td data-l="大小">208 KB</td></tr>
+</tbody></table>
+<div class="note"><p><b class="k">Gemini 網頁版不接受 <code>.skill</code>，也不接受 SKILL.md 位於子資料夾的 zip。</b>請上傳 Gemini 版。</p></div>
+</section>
+
+<style>
+.steps4{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.step h3{margin:0 0 8px;font-size:18px;color:var(--term)}
+.step ol{margin:0;padding-left:1.25em;font-size:15px}
+.step li{margin:6px 0}
+.step a{font-size:14.5px}
+</style>
+<section class="b" id="install">
+<h2>快速安裝</h2>
+<p class="sub">各平台的完整步驟、畫面說明與疑難排解見操作手冊。</p>
+<div class="steps4">
+<div class="step"><h3>Claude 網頁版</h3><ol><li>下載 Claude 版 zip</li><li>「設定」→「功能」→ <b class="t">Skills</b>，點「上傳技能」</li><li>確認開關為開啟，開新對話測試</li></ol><a href="manual.html#install-web">完整說明</a></div>
+<div class="step"><h3>Claude Code</h3><ol><li>解壓到 <code>~/.claude/skills/</code></li><li><code>pip install numpy scipy matplotlib</code></li><li>重新啟動 Claude Code</li></ol><a href="manual.html#install-cli">完整說明</a></div>
+<div class="step"><h3>Gemini 網頁版</h3><ol><li>下載 Gemini 版 zip</li><li><b class="t">Skills</b> 頁面點「建立」→「上傳」</li><li>對話中輸入 <code>/</code> 或 <code>@</code> 選取技能</li></ol><a href="manual.html#gemini-web">完整說明</a></div>
+<div class="step"><h3>Gemini CLI</h3><ol><li>解壓到 <code>power-electronics-python/</code></li><li><code>gemini skills install ./power-electronics-python</code></li><li>啟用時回答 <code>y</code> 同意</li></ol><a href="manual.html#gemini-cli">完整說明</a></div>
+</div>
+<p>安裝後先跑自我測試，確認數值套件版本相容：</p>
+<pre style="background:var(--codebg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:13.5px">cd power-electronics-python/scripts
+python ups_analyze.py --selftest
+python delta_ups.py selftest
+python transformer.py selftest</pre>
+</section>
+
+<section class="b" id="req">
+<h2>需求與限制</h2>
+<table class="stack"><thead><tr><th>項目</th><th>內容</th></tr></thead><tbody>
+<tr><td data-l="項目">Python</td><td data-l="內容">3.10 以上；numpy、scipy、matplotlib</td></tr>
+<tr><td data-l="項目">選用</td><td data-l="內容">net-snmp（SNMP 輪詢）、pymodbus（Modbus 讀取）、PySpice 與 ngspice（SPICE 模擬）</td></tr>
+<tr><td data-l="項目">連線功能</td><td data-l="內容">只讀取，不寫入；AI 平台沙箱通常封鎖網路，SNMP 與 Modbus 須在連得到 UPS 的電腦上執行</td></tr>
+<tr><td data-l="項目">示範參數</td><td data-l="內容">IGBT 參數、效率曲線、熱模型溫升等皆為示意值，正式評估以資料表與試驗報告替換</td></tr>
+</tbody></table>
+<div class="note">
+<p><b class="k">直流匯流排 800 V、電池 400–600 V 均為危險電壓。</b>量測前停電、上鎖掛牌，並以電表確認電容已放電。</p>
+<p><b class="k">保護設定、驗收判定與簽證由電機技師負責。</b>腳本結果是工程判斷的輔助。</p>
+</div>
+</section>
+
+<section class="b" id="tree">
+<h2>檔案結構</h2>
+<pre style="background:var(--codebg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:13.5px;line-height:1.6">skills_ee/
+├── index.html                  首頁
+├── manual.html                 操作手冊
+├── dist/                       安裝檔（Claude 版、Gemini 版）
+├── assets/img/                 首頁圖片
+└── power-electronics-python/   技能原始碼
+    ├── SKILL.md
+    ├── scripts/                12 支 Python 腳本
+    ├── references/             6 份參考文件
+    └── assets/                 Modbus 暫存器表範本</pre>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);background:var(--panel)}
+footer .in{max-width:1240px;margin:0 auto;padding:22px 20px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+<footer><div class="in"><span>Skills_EE　·　power-electronics-python v5</span><span><a href="https://github.com/cschangtw/skills_ee">github.com/cschangtw/skills_ee</a></span></div></footer>
+
+<script>
+{
+  const mods = [
+    {t: "DC-DC 設計", s: "pe_design · pe_control · pe_sim · pe_loss", img: "buck.jpg", d: "Buck、Boost、Flyback 的電感電容選值、Type II/III 補償器、開關模型時域模擬與損失效率。", a: "dcdc"},
+    {t: "UPS 系統", s: "ups_sizing · ups_inverter · ups_analyze", img: "ups_demo.jpg", d: "電池容量與備援時間、三相反流器模擬、示波器錄波的 THD、不平衡、暫態與 IEC 62040-3 動態性能判定。", a: "ups"},
+    {t: "台達電機組", s: "delta_ups", img: "delta_trend.jpg", d: "Ultron、Modulon 機組的 SNMP 快照、趨勢、事件紀錄與 Modbus 讀取，對照型錄規格診斷。", a: "delta"},
+    {t: "中壓與變壓器", s: "transformer · mv_system", img: "tcc.jpg", d: "變壓器效率、K-factor 降額、短路電流、熱點老化、DGA，以及保護協調與 IEEE 519 諧波評估。", a: "mv"},
+    {t: "IGBT", s: "igbt", img: "igbt.jpg", d: "2 階、NPC、TNPC 橋臂元件損失、接面溫度、功率循環壽命與 VCE 健康監測。", a: "igbt"},
+    {t: "資料中心 UPS", s: "dc_ups_perf", img: "dc.jpg", d: "N+1、2N、DR 等架構的效率、能耗、碳排、局部 PUE、可用度與 ECO 模式比較。", a: "dc"}
+  ];
+  document.getElementById('cards').innerHTML = mods.map(m => `
+    <article class="card"><img src="assets/img/${m.img}" alt="${m.t}分析圖" loading="lazy">
+    <div class="c"><h3>${m.t}</h3><div class="s">${m.s}</div><p>${m.d}</p><a class="m" href="manual.html#${m.a}">操作說明</a></div></article>`).join('');
+}
+</script>
+</body>
+</html>
