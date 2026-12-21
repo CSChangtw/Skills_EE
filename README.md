@@ -2,7 +2,7 @@
 
 # Skills_EE
 
-電力電子工程技能庫。`power-electronics-python` 是給 Claude 與 Gemini 使用的技能包：13 支 Python 腳本與 7 份參考文件，處理 DC-DC 設計、UPS 系統與台達電機組、中壓與變壓器、IGBT、資料中心 UPS 及 240／380／800 VDC 高壓直流配電的計算、模擬與診斷。
+電力電子工程技能庫。`power-electronics-python` 是給 Claude 與 Gemini 使用的技能包：14 支 Python 腳本與 8 份參考文件，處理 DC-DC 設計、UPS 系統與台達電機組、中壓與變壓器、IGBT、資料中心 UPS、240／380／800 VDC 高壓直流配電的計算、模擬與診斷，以及見證工廠測試與安規測試結果判定。
 
 - 首頁：[index.html](index.html)（GitHub Pages：<https://cschangtw.github.io/Skills_EE/>）
 - 操作手冊：[manual.html](manual.html)
@@ -26,6 +26,7 @@
 | IGBT | `igbt` | 元件損失、接面溫度、功率循環壽命、健康監測 |
 | 資料中心 UPS | `dc_ups_perf` | 冗餘架構、可用度、ECO 模式、碳排 |
 | 高壓直流 | `hvdc` | 240／380／800 VDC 效率鏈、線徑與銅量、直流短路（IEC 61660-1）、直流電弧（NFPA 70E）、DC bus 電容、絕緣量測、母線錄波 |
+| WFT 與安規測試 | `wft` | 見證工廠測試與安規測試紀錄判定、溫升與電池放電、缺失清單與問題判識、HTML 報告 |
 
 ## 快速安裝
 
@@ -57,6 +58,7 @@ python mv_system.py selftest
 python igbt.py selftest
 python dc_ups_perf.py selftest
 python hvdc.py selftest
+python wft.py selftest
 ```
 
 ## 注意

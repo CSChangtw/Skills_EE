@@ -1,6 +1,6 @@
 ---
 name: power-electronics-python
-description: 撰寫電力電子 Python 程式——DC-DC 轉換器（Buck、Boost、Buck-Boost、Flyback）設計、開關模擬、Type II/III 補償器、損失效率；以及高壓三相 UPS 之分析、評估與除錯：電池組與備援時間、DC bus、三相反流器＋LC 濾波模擬、錄波 CSV 之 THD／不平衡／DC bus 漣波／切換暫態分析、IEC 62040-3 動態性能分類、故障診斷；台達電（Delta）Ultron／Modulon（HPH、DPH 等）機組之 SNMP／Modbus／事件紀錄分析；中壓受電與變壓器（效率、K-factor、短路、熱點老化、DGA、保護協調、IEEE 519）；IGBT 損失、接面溫度與功率循環壽命；資料中心 UPS 冗餘架構、可用度、效率與碳排；資料中心高壓直流（240／336／380／800 VDC）供電鏈效率、線徑與銅量、直流短路、直流電弧、DC bus 電容與絕緣監測、母線錄波除錯。凡提到電力電子、SMPS、轉換器、反流器、PWM、補償器、效率，或 UPS、不斷電系統、電池備援時間、示波器錄波分析、輸出 THD、靜態開關切換時間、UPS 故障排除、台達 UPS、InsightPower、SNMP MIB 2254、中壓、變壓器、DGA、油中氣體、保護協調、電驛、諧波管制、IGBT、功率模組、接面溫度、壽命、資料中心、2N、N+1、可用度、PUE、ECO 模式、高壓直流、HVDC、800 VDC、380 VDC、240 VDC、直流配電、SST、直流短路、IEC 61660、直流電弧、絕緣監測、IMD，要用 Python 計算、模擬或分析時，即使未明說「技能」也應使用。
+description: 撰寫電力電子 Python 程式——DC-DC 轉換器（Buck、Boost、Buck-Boost、Flyback）設計、開關模擬、Type II/III 補償器、損失效率；以及高壓三相 UPS 之分析、評估與除錯：電池組與備援時間、DC bus、三相反流器＋LC 濾波模擬、錄波 CSV 之 THD／不平衡／DC bus 漣波／切換暫態分析、IEC 62040-3 動態性能分類、故障診斷；台達電（Delta）Ultron／Modulon（HPH、DPH 等）機組之 SNMP／Modbus／事件紀錄分析；中壓受電與變壓器（效率、K-factor、短路、熱點老化、DGA、保護協調、IEEE 519）；IGBT 損失、接面溫度與功率循環壽命；資料中心 UPS 冗餘架構、可用度、效率與碳排；資料中心高壓直流（240／336／380／800 VDC）供電鏈效率、線徑與銅量、直流短路、直流電弧、DC bus 電容與絕緣監測、母線錄波除錯；見證工廠測試（WFT／FAT）與安規測試（耐壓、絕緣電阻、接地連續性、接觸電流）結果判定、溫升與電池放電試驗分析、缺失清單與問題判識。凡提到電力電子、SMPS、轉換器、反流器、PWM、補償器、效率，或 UPS、不斷電系統、電池備援時間、示波器錄波分析、輸出 THD、靜態開關切換時間、UPS 故障排除、台達 UPS、InsightPower、SNMP MIB 2254、中壓、變壓器、DGA、油中氣體、保護協調、電驛、諧波管制、IGBT、功率模組、接面溫度、壽命、資料中心、2N、N+1、可用度、PUE、ECO 模式、高壓直流、HVDC、800 VDC、380 VDC、240 VDC、直流配電、SST、直流短路、IEC 61660、直流電弧、絕緣監測、IMD、WFT、FAT、見證測試、出廠測試、安規、耐壓、Hipot、絕緣電阻、接地連續性、接觸電流、溫升試驗、放電試驗、ITP，要用 Python 計算、模擬或分析時，即使未明說「技能」也應使用。
 ---
 
 # 電力電子 Python 程式撰寫
@@ -161,6 +161,25 @@ IGBT 與資料中心工作要點：
 - **接地方式先確認**（浮接、中點高阻、單極接地），它決定故障路徑與對地電壓判讀。
 - **串接**：`fault` 之 Ik → `arc --ibf`、電纜短路熱穩定；`log` 對地不對稱 → `imd` 量化；效率點可先用 `dc_ups_perf.py fit` 建模。
 
+## 見證工廠測試（WFT）與安規測試模組（`wft.py`）
+
+先讀 `references/wft.md`（測試範圍、紀錄 CSV 欄位、判定規則與缺失等級、資料完整性檢核、溫升與電池判讀、問題判識對照、見證作業要點）。
+
+| 子指令 | 功能 |
+|---|---|
+| `template --kind wft／safety／heatrun／battery` | 產生紀錄範本 CSV |
+| `judge --data wft.csv --data safety.csv [--rule guarded]` | 逐項 PASS／MARGINAL／FAIL／INVALID；效率重算與損失模型、三相差異、IEC 62040-3 Class、耐壓程序與漏電流、絕緣 PI、接地 V/I 重算與測試電流、校正逾期、疑抄錄；缺失清單（Critical／Major／Minor）附可能原因與下一步、整體結論 |
+| `heatrun --data heat.csv --limit 測點=K` | 溫升、穩定判據、未穩定時指數外插終值 |
+| `battery --data dis.csv --required-min --end-v --cells` | 備援時間、容量 %（溫度修正係數）、弱電池 |
+| `report --judge --heatrun --battery --html` | 單一 HTML 報告（圖表 base64 內嵌） |
+
+WFT／安規工作要點：
+- **限值只取自核定 ITP、合約規格或標準條文**；範本與 demo 限值為示意，不可代入正式判定。耐壓電壓、絕緣與接觸電流限值依設備與絕緣等級而異，不自行推算。
+- **安規 FAIL 或程序無效一律 Critical**，整體結論不得為接受。
+- **資料效力先於數值**：校正逾期、效率重算不符者判 INVALID，須重測而非解釋。
+- 本工具判讀紀錄，不取代見證人員現場確認；交付時列出需調閱之原始資料。
+- **串接**：動態錄波用 `ups_analyze.py` 判 Class；效率點同時餵 `dc_ups_perf.py fit`；溫升超限可用 `igbt.py` 拆解損失。
+
 ## 撰寫新程式的準則
 
 - **單位一律 SI**（H、F、Hz、s），輸出時才轉工程前綴；變數名帶物理意義（`dIL`、`Vsw_pk`）。
@@ -196,6 +215,7 @@ IGBT 與資料中心工作要點：
 
 - `references/formulas.md`：轉換比、DCM 邊界、選值公式、小信號模型、k-factor、PCM、損失模型、反流器 PWM/Clarke/Park/THD，附文獻清單。撰寫腳本未涵蓋之計算前先查此檔。
 - `references/libraries.md`：PySpice/ngspice、spicelib/PyLTSpice、python-control、motulator 等外部套件的適用時機與安裝注意事項。需要 SPICE 級或馬達驅動模擬時讀此檔。
+- `references/wft.md`：見證工廠測試與安規測試之項目、紀錄格式、判定規則（含 ILAC-G8 保護帶）、缺失等級、資料完整性、溫升與電池判讀、問題判識對照。凡 WFT／FAT、出廠測試或安規測試紀錄分析先讀此檔。
 - `references/hvdc.md`：資料中心高壓直流（240／336／380／800 VDC）之標準、效率鏈、線徑、IEC 61660-1 直流短路、保護選用、直流電弧、DC bus 電容、絕緣監測與錄波故障對照。凡高壓直流工作先讀此檔。
 - `references/igbt_dc.md`：UPS 功率級拓樸與 IGBT 應力、損失與熱模型、Semikron Danfoss 功率循環模型係數與適用範圍、壽終判定、資料中心效率模型、可用度模型、ECO 與碳排。凡 IGBT 或資料中心 UPS 性能工作先讀此檔。
 - `references/mv_transformer.md`：中壓受電架構、變壓器公式、IEC 60076-7 熱模型與老化、DGA（Duval／IEC 比值）、試驗參考值、保護協調原則、IEEE 519 與電容器諧振、須由使用者提供之資料。凡中壓或變壓器工作先讀此檔。
