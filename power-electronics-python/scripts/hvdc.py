@@ -560,7 +560,6 @@ def analyze_log(cols, vnom=None, sag_pct=10.0, swell_pct=10.0, win_s=0.02, istep
     # 絕緣（正負極對地）不對稱
     if vp is not None and vn is not None:
         asym = (vp - vn) / np.maximum(np.abs(vp) + np.abs(vn), 1e-9)
-        a_med = float(np.median(asym))
         a_end = float(np.median(asym[-max(len(asym) // 10, 1):]))
         a_beg = float(np.median(asym[:max(len(asym) // 10, 1)]))
         summary.update({"pe_asym_start": round(a_beg, 3), "pe_asym_end": round(a_end, 3)})
@@ -640,7 +639,6 @@ def dump(obj, path):
 # 自我測試
 # ============================================================================
 def selftest():
-    import numpy as np
     ok = True
 
     def chk(n, c):
@@ -719,7 +717,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     a = sub.add_parser("arch", help="供電鏈效率比較")
-    a.add_argument("--load-kw", type=float, required=True, help="IT 端負載 kW")
+    a.add_argument("--load-kw", type=float, help="IT 端負載 kW（--template 時免填）")
     a.add_argument("--length", type=float, default=0.0, help="配電段長度 m（單程）")
     a.add_argument("--area", type=float, default=0.0, help="配電段每極（每相）截面 mm²（同一導體比較）")
     a.add_argument("--drop", type=float, help="各架構依此壓降 % 分別選線（建議；與 --area 二擇一）")
@@ -790,6 +788,8 @@ def main():
     if A.cmd == "arch":
         if A.template:
             print(json.dumps(DEFAULT_ARCH, ensure_ascii=False, indent=2)); return
+        if A.load_kw is None:
+            ap.error("arch 需要 --load-kw")
         archs = dict(DEFAULT_ARCH)
         if A.config:
             with open(A.config, encoding="utf-8") as fh:
@@ -894,5 +894,14 @@ def main():
         print("輸出：hvdc_fault_demo.png、hvdc_bus_demo.csv、hvdc_bus_demo.png")
 
 
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    _run_cli()

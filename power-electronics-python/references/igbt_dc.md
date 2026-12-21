@@ -31,7 +31,7 @@
 
 ## 3. 熱網路與接面溫度
 - 平均：Tj = Ta + P_hs·Rth,ha + P·Rth,ch + P·ΣRth,jc
-- 基本週期漣波：以 Foster 網路（資料表 Zth,jc 之 Ri、τi）對瞬時損失波形求穩態；50 Hz 輸出時漣波通常數 K
+- 基本週期漣波：以 Foster 網路（資料表 Zth,jc 之 Ri、τi）對瞬時損失波形求穩態；50／60 Hz 輸出時漣波通常數 K
 - 損失與溫度迭代 4 次收斂
 - 設計檢核：Tj,max ≤ Tvj,op − 15～25 K
 

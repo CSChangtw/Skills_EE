@@ -172,11 +172,12 @@ def check(t, ch, bw=None, probe_bw=None):
             if best >= 5 and hit.mean() > 0.002:
                 fs.append(("FAIL", name, f"疑似削波：{lab}值 {ext:.4g} 連續 {best} 點（ADC 飽和），峰值與能量量測不可信；放大 V/div 或調整偏移重測"))
         # 量化
+        info.setdefault("ch", {}).setdefault(name, {})
         u = np.unique(np.round(y0, 12))
         if len(u) > 2:
             q = float(np.min(np.diff(u)))
             levels = span / q if q > 0 else float("inf")
-            info.setdefault("ch", {})[name] = {"q_step": q, "levels_used": round(levels), "eff_bits": round(math.log2(levels), 1) if levels > 1 else 0}
+            info["ch"][name] = {"q_step": q, "levels_used": round(levels), "eff_bits": round(math.log2(levels), 1) if levels > 1 else 0}
             if levels < 64:
                 fs.append(("WARN", name, f"訊號僅使用約 {levels:.0f} 個量化階（≈{math.log2(max(levels,2)):.1f} bit），垂直刻度過大；小訊號（漣波、導通壓降）量測誤差大"))
         # 邊緣取樣點數
@@ -402,7 +403,8 @@ def switching(t, v, i, vg=None, deskew=0.0, vdc=None, ion=None):
         i = np.interp(t + deskew, t, i)
     vlo, vhi = state_levels(v)
     vdc = vdc or vhi
-    ilo, ihi = state_levels(i)
+    if np.max(i) < 0.5 * abs(np.min(i)):
+        raise ValueError("電流波形以負值為主：電流探棒方向相反，請加 --scale <電流通道>=-1 後重算")
     p = v * i
     ev = []
     lv, lvi = state_levels(vg) if vg is not None else (None, None)
@@ -803,6 +805,10 @@ def main():
         return
 
     t, ch, meta = load(A.data, A.tcol)
+    for key in ("ch", "v", "i", "vg"):
+        name = getattr(A, key, None)
+        if name and name not in ch:
+            ap.error(f"找不到通道「{name}」；檔案內通道：{', '.join(ch)}")
     for s_ in A.scale:
         n_, k_ = s_.split("="); ch[n_] = ch[n_] * float(k_)
     out = {}
@@ -816,6 +822,9 @@ def main():
         info, fs = check(t, ch, A.bw, A.probe_bw)
         print(f"取樣率 {_eng(info['fs_hz'],'Sa/s')}、{info['n']} 點、時間 {_eng(info['span_s'],'s')}")
         for n_, q in info.get("ch", {}).items():
+            if "q_step" not in q:
+                print(f"  {n_}: 數值僅 ≤ 2 個位準（數位訊號或固定值）")
+                continue
             print(f"  {n_}: 量化階 {q['q_step']:.4g}、使用 {q['levels_used']} 階（{q['eff_bits']} bit）" + (f"、最快邊緣 {_eng(q.get('fastest_edge_s'),'s')}" if q.get("fastest_edge_s") else ""))
         for lv, n_, msg in fs:
             print(f"[{lv}] {n_}：{msg}")
@@ -878,5 +887,14 @@ def main():
         json.dump(out, open(A.json, "w", encoding="utf-8"), ensure_ascii=False, indent=2, default=lambda o: None)
 
 
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    _run_cli()

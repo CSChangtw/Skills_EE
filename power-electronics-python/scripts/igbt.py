@@ -24,7 +24,7 @@ igbt.py — UPS 反流器／整流器 IGBT 功率模組分析：損失、接面�
   python igbt.py loss --config inv.json [--plot loss.png]
   python igbt.py loss --template > inv.json        （產生設定範本後依資料表填入）
   python igbt.py life --config inv.json --profile mission.csv
-  python igbt.py health --data vce.csv --i-ref 300 --t-ref 25
+  python igbt.py health --data vce.csv   # VCE 須於相同電流與溫度下量測
 """
 from __future__ import annotations
 import argparse
@@ -45,7 +45,7 @@ K_THICK = {"igbt<=1200V": 1.0, "igbt1700V": 0.65, "cal-diode": 0.65, "rectifier"
 
 TEMPLATE = {
     "_說明": "所有元件參數請依實際模組資料表填入（Tj 取設計最高運轉溫度之曲線）；以下為示意值，非任何特定型號",
-    "topology": "TNPC", "vdc": 800, "v_ll_out": 400, "f_out": 50, "fsw": 16000,
+    "topology": "TNPC", "vdc": 800, "v_ll_out": 400, "f_out": 60, "fsw": 16000,
     "s_kva": 100, "pf": 1.0, "load_pu": 1.0, "ta": 35, "legs_per_heatsink": 3,
     "rth_ha": 0.03, "tau_ha_s": 300, "life_model": "baseplate", "k_thickness": "igbt<=1200V",
     "ls_nH": 30, "di_dt_A_per_us": 3000,
@@ -462,8 +462,15 @@ def main():
     f.add_argument("--op-fraction", type=float, default=1.0)
     h = sub.add_parser("health"); h.add_argument("--data", required=True, help="CSV：date,vce[,rth]")
     h.add_argument("--crit", type=float, default=20.0); h.add_argument("--warn", type=float, default=5.0)
+    for sp in (l, f, h):
+        sp.add_argument("--json", help="結果另存 JSON 檔")
     sub.add_parser("demo"); sub.add_parser("selftest")
     a = ap.parse_args()
+
+    def dump(obj):
+        if getattr(a, "json", None):
+            with open(a.json, "w", encoding="utf-8") as fh:
+                json.dump(obj, fh, ensure_ascii=False, indent=2, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
     if a.cmd == "selftest":
         sys.exit(0 if selftest() else 1)
     if a.cmd == "loss":
@@ -480,6 +487,7 @@ def main():
         print(loss_report(cfg, res, info))
         if a.plot:
             plot_losses(res, info, a.plot, f"{cfg['topology']} {cfg['s_kva']} kVA")
+        dump({"devices": res, "summary": info})
     elif a.cmd == "life":
         cfg = json.load(open(a.config, encoding="utf-8"))
         prof = None
@@ -488,10 +496,13 @@ def main():
                 prof = [(float(r["hours"]), float(r["load_pu"]), float(r["ta"])) for r in csv.DictReader(fh)]
         L = life(cfg, prof, a.op_fraction)
         print_life(L)
+        dump(L)
     elif a.cmd == "health":
         with open(a.data, encoding="utf-8-sig") as fh:
             rows = [(r["date"], float(r["vce"]), float(r["rth"]) if r.get("rth") else None) for r in csv.DictReader(fh)]
-        for r in health(rows, a.crit, a.warn):
+        H = health(rows, a.crit, a.warn)
+        dump(H)
+        for r in H:
             print(f"[{r['level']}] {r['date']}：VCE {r['vce']:.3f} V（{r['inc_pct']:+.1f}%）"
                   + (f"，Rth {r['rth_inc_pct']:+.1f}%" if r.get("rth_inc_pct") is not None else "")
                   + (f"；依趨勢約 {r['samples_to_criterion']:.1f} 次量測後達 {a.crit}% 壽終判定" if "samples_to_criterion" in r else ""))
@@ -524,5 +535,14 @@ def print_life(L):
         print("• " + n)
 
 
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    _run_cli()

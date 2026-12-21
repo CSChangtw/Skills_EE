@@ -43,7 +43,12 @@ python $S/pe_loss.py buck --vin 12 --vout 3.3 --iout 3 --fs 500e3 --L 4.7e-6 --r
     --coss 300e-12 --qg 10e-9 --vgs 5 --sync --rds-sr 5e-3 --tdead 20e-9 --dcr 10e-3 --esr-out 5e-3 --rth 40 --ta 40
 ```
 
-各腳本加 `--json` 輸出機器可讀結果；`-h` 查看全部參數。函式介面：`design()`、`design_loop()`、`simulate()`、`losses()`。
+共通介面：
+- `--json 檔名` 另存機器可讀結果（舊式 `pe_*`、`ups_sizing` 只寫 `--json` 時印在畫面）；`-h` 查看全部參數與單位。
+- 頻率預設 **60 Hz**（台灣電網；`mv_system`、`ups_analyze`、`ups_inverter`、`ups_sizing`、`igbt` 範本一致），歐規設備以參數改為 50。
+- 輸入錯誤（檔案、欄位、通道名稱、參數）以「錯誤：…」一行訊息結束，結束碼 1；照訊息修正後重跑，不要繞過。
+
+函式介面：`design()`、`design_loop()`、`simulate()`、`losses()`。
 
 腳本未涵蓋的拓樸（半橋 LLC、PFC、三相反流器、DAB 等）：自行撰寫，但沿用相同結構（參數 dataclass → 計算函式 → 報告／繪圖 → 驗證），公式查 `references/formulas.md`。
 

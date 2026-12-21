@@ -72,6 +72,17 @@ def losses(topo, vin, vout, iout, fs, L, rds, tr, tf, coss=0.0, qg=0.0, vgs=10.0
     return res
 
 
+
+def _emit_json(obj, dest):
+    """--json 單獨使用：輸出到畫面；--json 檔名：寫入檔案（與其他腳本一致）。"""
+    txt = json.dumps(obj, ensure_ascii=False, indent=2, default=float)
+    if dest in (None, "-", True):
+        print(txt)
+    else:
+        with open(dest, "w", encoding="utf-8") as fh:
+            fh.write(txt)
+
+
 def main():
     ap = argparse.ArgumentParser(description="DC-DC 損失與效率估算")
     ap.add_argument("topology", choices=["buck", "boost", "buckboost", "flyback"])
@@ -82,13 +93,15 @@ def main():
     for k, v in opt.items():
         ap.add_argument("--" + k.replace("_", "-"), type=float, default=v)
     ap.add_argument("--rds-sr", type=float); ap.add_argument("--rth", type=float)
-    ap.add_argument("--sync", action="store_true"); ap.add_argument("--json", action="store_true")
+    ap.add_argument("--sync", action="store_true"); ap.add_argument("--json", nargs="?", const="-", metavar="FILE", help="輸出 JSON：不給檔名時印在畫面")
     a = ap.parse_args()
     kw = {k: getattr(a, k) for k in opt}
     r = losses(a.topology, a.vin, a.vout, a.iout, a.fs, a.L, a.rds, a.tr, a.tf,
                sync=a.sync, rds_sr=a.rds_sr, rth=a.rth, **kw)
     if a.json:
-        print(json.dumps(r, ensure_ascii=False, indent=2)); return
+        _emit_json(r, a.json)
+        if a.json == "-":
+            return
     print(f"=== {a.topology.upper()} 損失估算（Vin={a.vin} V, Iout={a.iout} A, fs={a.fs/1e3:.0f} kHz）===")
     for k, v in sorted(r["breakdown"].items(), key=lambda x: -x[1]):
         if v > 0:
@@ -99,5 +112,14 @@ def main():
               (f"；同步整流 Tj ≈ {r['Tj_sync_rect']:.1f} °C" if "Tj_sync_rect" in r else ""))
 
 
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    _run_cli()

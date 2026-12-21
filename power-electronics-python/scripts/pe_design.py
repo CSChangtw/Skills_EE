@@ -16,6 +16,7 @@ pe_design.py — 非隔離／隔離 DC-DC 轉換器穩態設計計算（CCM 為�
 from __future__ import annotations
 import argparse
 import json
+import sys
 import math
 from dataclasses import dataclass, asdict, field
 
@@ -263,6 +264,17 @@ def report(r: DesignResult) -> str:
     return "\n".join(lines)
 
 
+
+def _emit_json(obj, dest):
+    """--json 單獨使用：輸出到畫面；--json 檔名：寫入檔案（與其他腳本一致）。"""
+    txt = json.dumps(obj, ensure_ascii=False, indent=2, default=float)
+    if dest in (None, "-", True):
+        print(txt)
+    else:
+        with open(dest, "w", encoding="utf-8") as fh:
+            fh.write(txt)
+
+
 def main():
     ap = argparse.ArgumentParser(description="DC-DC 轉換器穩態設計計算")
     ap.add_argument("topology", choices=["buck", "boost", "buckboost", "flyback"])
@@ -277,12 +289,26 @@ def main():
     ap.add_argument("--n", type=float, default=1.0, help="flyback 匝比 Np/Ns")
     ap.add_argument("--vf", type=float, default=0.0)
     ap.add_argument("--L", type=float); ap.add_argument("--C", type=float)
-    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--json", nargs="?", const="-", metavar="FILE", help="輸出 JSON：不給檔名時印在畫面")
     a = ap.parse_args()
     r = design(a.topology, a.vin, a.vout, a.iout, a.fs, a.ripple_i, a.ripple_v, a.esr,
                a.eff, a.n, a.vf, a.L, a.C)
-    print(json.dumps(asdict(r), ensure_ascii=False, indent=2) if a.json else report(r))
+    if a.json:
+        _emit_json(asdict(r), a.json)
+        if a.json != "-":
+            print(report(r))
+    else:
+        print(report(r))
+
+
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
-    main()
+    _run_cli()

@@ -69,6 +69,8 @@ def rating(kva, v1, v2, uk, p0, pk, load_kva=None, pf=0.9, harm=None, pec=None, 
     ur = pk / S * 100
     ux = math.sqrt(max(uk ** 2 - ur ** 2, 0))
     R = {"I1_A": I1, "I2_A": I2, "ur_pct": ur, "ux_pct": ux, "X_R": ux / ur if ur else float("inf"), "notes": []}
+    if pk < 1e-3 * S or p0 < 1e-4 * S:
+        R["notes"].append(f"p0／pk 僅 {p0:g}／{pk:g} W，相對 {kva:g} kVA 過小：請確認是否誤以 kW 輸入（單位為 W）")
     # 效率曲線
     cosphi = pf
     curve = []
@@ -480,8 +482,9 @@ def main():
     ap = argparse.ArgumentParser(description="中壓配電變壓器分析")
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("rating")
-    for k in ("kva", "v1", "v2", "uk", "p0", "pk"):
-        a.add_argument(f"--{k}", type=float, required=True)
+    for k, hlp in (("kva", "額定容量 kVA"), ("v1", "一次側線電壓 V"), ("v2", "二次側線電壓 V"), ("uk", "短路阻抗 %"),
+                   ("p0", "無載損 W（非 kW）"), ("pk", "負載損（額定、參考溫度）W（非 kW）")):
+        a.add_argument(f"--{k}", type=float, required=True, help=hlp)
     a.add_argument("--load-kva", type=float); a.add_argument("--pf", type=float, default=0.9)
     a.add_argument("--harm", nargs="*", help="h=Ih/I1，例 5=0.2 7=0.12"); a.add_argument("--pec", type=float, help="PEC-R（pu）")
     a.add_argument("--type", choices=["dry", "oil"], default="dry")
@@ -599,5 +602,14 @@ def plot_thermal(S, path):
     fig.tight_layout(); fig.savefig(path, dpi=130); plt.close(fig)
 
 
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    _run_cli()

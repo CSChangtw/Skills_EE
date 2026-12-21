@@ -20,7 +20,6 @@ import argparse
 import json
 import math
 import sys
-from itertools import combinations
 
 CO2_DEFAULT = 0.466   # kg CO2e/kWh，經濟部能源署 114 年度產業電力排碳係數
 
@@ -296,5 +295,14 @@ def main():
         plot_compare(rows, m, "dc_ups_compare_demo.png")
 
 
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    _run_cli()

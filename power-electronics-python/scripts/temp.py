@@ -73,6 +73,15 @@ TC_REF = {  # NIST ITS-90 參考函數 E(t)（mV，t 為 °C），係數依升�
 }
 
 
+
+def _isnum(s):
+    try:
+        float(s)
+        return True
+    except (TypeError, ValueError):
+        return False
+
+
 # ============================================================================
 # 1. 感測器換算
 # ============================================================================
@@ -306,7 +315,11 @@ def load_log(path, tcol=None, tunit="s"):
     with open(path, newline="", encoding="utf-8-sig") as fh:
         rd = csv.reader(fh)
         rows = [r for r in rd if any(c.strip() for c in r)]
+    if len(rows) < 3:
+        raise ValueError(f"{path}：資料不足（需標題列與至少 2 筆紀錄）")
     head = [h.strip() for h in rows[0]]
+    if all(_isnum(h) for h in head if h):
+        raise ValueError(f"{path}：第一列須為欄位名稱（如 t_h, ambient, core …）")
     data = rows[1:]
     ti = head.index(tcol) if tcol else next((i for i, h in enumerate(head) if h.lower() in ("t", "time", "t_s", "t_min", "t_h", "datetime", "timestamp", "時間")), 0)
     tname = head[ti].lower()
@@ -351,8 +364,8 @@ def quality(t, x, open_hi=1300.0, open_lo=-200.0, spike_c=None, flat_n=30):
     q["gaps"] = int((dt > 3 * md).sum()) if md > 0 else 0
     q["open_or_range"] = int(((x > open_hi) | (x < open_lo)).sum())
     y = np.where(np.isnan(x), np.nanmedian(x), x)
-    k = 5
-    med = np.array([np.median(y[max(0, i - k):i + k + 1]) for i in range(len(y))])
+    from scipy.ndimage import median_filter
+    med = median_filter(y, size=11, mode="nearest")
     dev = np.abs(y - med)
     mad = float(np.median(dev)) or 0.05
     thr = spike_c if spike_c else max(8 * 1.4826 * mad, 2.0)
@@ -435,7 +448,11 @@ def analyze_curve(t, ch, setpoint=None, band=1.0, stable_c=0.5, window_s=1800.0,
         w = max(int(window_s / dtm), 2) if dtm > 0 else 2
         ts = None
         if len(y) > w:
-            ok = np.array([np.ptp(y[i:i + w]) <= stable_c for i in range(len(y) - w)])
+            from scipy.ndimage import maximum_filter1d, minimum_filter1d
+            o = w // 2           # 視窗 [i, i+w)：以 origin 對齊左端
+            mx = maximum_filter1d(y, w, origin=-o, mode="nearest")[:len(y) - w]
+            mn = minimum_filter1d(y, w, origin=-o, mode="nearest")[:len(y) - w]
+            ok = (mx - mn) <= stable_c
             bad = np.where(~ok)[0]
             if len(bad) == 0:
                 ts = 0.0
@@ -611,7 +628,6 @@ def selftest():
     chk(f"CVD 擬合 R0 ≈ 100.047 Ω（得 {Cv['coef']['R0']:.3f}）", abs(Cv["coef"]["R0"] - rtd_r(0.12)) < 0.02)
     t, ch = load_log(os.path.join(d, "log.csv"))
     res, fs = analyze_curve(t, ch, ambient="ambient", pairs=[("core", "surface", 20.0)])
-    txt = " ".join(f"{a}{b}{c}" for a, b, c in fs)
     chk("曲線：偵測 tc4 斷線（1372 °C）", any(a == "FAIL" and b == "tc4" for a, b, c in fs))
     chk("曲線：偵測 surface 尖峰", any(b == "surface" and "尖峰" in c for a, b, c in fs))
     chk("曲線：偵測 mid 凍結", any(b == "mid" and "不變" in c for a, b, c in fs))
@@ -772,5 +788,14 @@ def main():
         print(f"\n輸出：{d}/（cal.csv、log.csv、cooling.csv、curve.png）")
 
 
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    _run_cli()

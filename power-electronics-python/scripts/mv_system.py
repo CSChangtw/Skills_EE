@@ -357,5 +357,14 @@ def main():
         print(f"\n電容器 600 kvar 於 1500 kVA 變壓器二次側：諧振 h = {rs['h_parallel']:.2f}；加 7% 電抗器調諧 h = {rs['h_tuned']:.2f}")
 
 
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    _run_cli()

@@ -18,7 +18,7 @@ ups_analyze.py — 高壓 UPS（三相線上式雙轉換）錄波分析、性能
 
 用法：
   python ups_analyze.py rec.csv --map t=Time va=CH1 vb=CH2 vc=CH3 vdc=CH4 --scale va=100 vb=100 vc=100 vdc=200 \
-      --vnom 230 --fnom 50 --event-ref va --plot report.png --json result.json
+      --vnom 220 --fnom 60 --event-ref va --plot report.png --json result.json
 """
 from __future__ import annotations
 import argparse
@@ -125,7 +125,6 @@ def channel_stats(t, x, f, hmax=50, ncyc=10):
 
 def half_cycle_rms(t, x, f):
     """一週期窗、每半週期更新之 RMS（Urms(1/2) 概念），回傳 (t_end, rms)。"""
-    T = 1.0 / f
     tu, xu, n = resample_cycles(t, x, f, None, spc=256)
     half = 128
     r, te = [], []
@@ -541,7 +540,7 @@ def analyze(t, ch, vnom=230.0, fnom=50.0, event_ref=None, ncyc=10, t_window=None
 # 報表、圖表
 # ---------------------------------------------------------------------------
 def report(R):
-    L = [f"=== UPS 錄波分析報告 ===", f"頻率 {R['freq']:.4f} Hz（額定 {R['fnom']} Hz），額定相電壓 {R['vnom']} V"]
+    L = ["=== UPS 錄波分析報告 ===", f"頻率 {R['freq']:.4f} Hz（額定 {R['fnom']} Hz），額定相電壓 {R['vnom']} V"]
     L.append(f"{'相':<3}{'Vrms':>9}{'V1':>9}{'THDv%':>8}{'DC V':>8}{'CF':>7}{'Irms':>9}{'THDi%':>8}{'PF':>7}")
     for p, st in R["phase"].items():
         v = st.get("v", {}); i = st.get("i", {}); pw = st.get("power", {})
@@ -584,7 +583,6 @@ def plot(R, t, ch, path):
     nrow = 3 + (1 if has_dev else 0)
     fig, ax = plt.subplots(nrow, 1, figsize=(10, 2.6 * nrow))
     cols = {"a": "#d1495b", "b": "#edae49", "c": "#3b7dd8"}
-    f = R["freq"]
     # (1) 波形
     for p in PHASES:
         if f"v{p}" in ch:
@@ -761,9 +759,9 @@ def main():
     ap.add_argument("--scale", nargs="*", help="倍率（探棒衰減），例：va=100 vdc=200")
     ap.add_argument("--skip", type=int, default=0, help="略過 CSV 前幾列（示波器表頭）")
     ap.add_argument("--vnom", type=float, default=230.0, help="額定相電壓 L-N [V rms]")
-    ap.add_argument("--fnom", type=float, default=50.0)
+    ap.add_argument("--fnom", type=float, default=60.0, help="額定頻率 Hz（台灣電網 60；歐規 50）")
     ap.add_argument("--fsw", type=float)
-    ap.add_argument("--ncyc", type=int, default=10, help="穩態分析週期數（IEC 61000-4-7：50 Hz 取 10 週期）")
+    ap.add_argument("--ncyc", type=int, help="穩態分析週期數；預設依 IEC 61000-4-7 之 200 ms 視窗：60 Hz 取 12、50 Hz 取 10")
     ap.add_argument("--window", type=float, nargs=2, metavar=("T0", "T1"), help="穩態分析時間窗")
     ap.add_argument("--event-ref", help="事件偵測參考通道（預設第一個相電壓）")
     ap.add_argument("--ignore-before", type=float, help="忽略此時間前之事件（啟動暫態）")
@@ -782,6 +780,10 @@ def main():
             ap.error("請提供 CSV 檔，或使用 --demo / --selftest")
         t, ch = load_csv(a.csv, _kv(a.map), _kv(a.scale, float), a.skip)
         win = a.window
+    if a.ncyc is None:
+        a.ncyc = max(1, round(0.2 * a.fnom))
+        if a.demo:                       # 示範事件在 0.2 s，穩態視窗限 0.19 s 內
+            a.ncyc = min(a.ncyc, int(0.19 * a.fnom))
     R = analyze(t, ch, a.vnom, a.fnom, a.event_ref, a.ncyc, win, _kv(a.limit, float), a.fsw, a.ignore_before, a.t_event)
     print(report(R))
     if a.plot:
@@ -791,5 +793,14 @@ def main():
             json.dump(_jsonable(R), fh, ensure_ascii=False, indent=2)
 
 
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    _run_cli()

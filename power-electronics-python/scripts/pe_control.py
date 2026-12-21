@@ -14,6 +14,7 @@ k-factor 法：H. Dean Venable, "The K Factor: A New Mathematical Tool for Stabi
 from __future__ import annotations
 import argparse
 import json
+import sys
 import math
 import numpy as np
 
@@ -193,6 +194,17 @@ def bode_plot(res, path, fs=None):
     return path
 
 
+
+def _emit_json(obj, dest):
+    """--json 單獨使用：輸出到畫面；--json 檔名：寫入檔案（與其他腳本一致）。"""
+    txt = json.dumps(obj, ensure_ascii=False, indent=2, default=float)
+    if dest in (None, "-", True):
+        print(txt)
+    else:
+        with open(dest, "w", encoding="utf-8") as fh:
+            fh.write(txt)
+
+
 def main():
     ap = argparse.ArgumentParser(description="電壓模式補償器設計（k-factor）")
     ap.add_argument("topology", choices=["buck", "boost", "buckboost"])
@@ -205,7 +217,7 @@ def main():
     ap.add_argument("--fc", type=float); ap.add_argument("--pm", type=float, default=55)
     ap.add_argument("--type", default="auto", choices=["auto", "II", "III"])
     ap.add_argument("--R1", type=float, default=10e3)
-    ap.add_argument("--plot"); ap.add_argument("--json", action="store_true")
+    ap.add_argument("--plot"); ap.add_argument("--json", nargs="?", const="-", metavar="FILE", help="輸出 JSON：不給檔名時印在畫面")
     a = ap.parse_args()
     r = design_loop(a.topology, a.vin, a.vout, a.R, a.L, a.C, a.esr, a.fs, a.vm, a.H,
                     a.fc, a.pm, a.type, a.R1)
@@ -213,8 +225,9 @@ def main():
         bode_plot(r, a.plot, a.fs)
     if a.json:
         r2 = dict(r); r2.pop("_tf")
-        print(json.dumps(r2, ensure_ascii=False, indent=2, default=float))
-        return
+        _emit_json(r2, a.json)
+        if a.json == "-":
+            return
     p = r["plant"]; c = r["components"]; m = r["achieved"]
     print(f"=== {a.topology.upper()} 電壓模式補償器設計 ===")
     print(f"D = {p['D']:.3f}, f0 = {p['f0']:.0f} Hz, Q = {p['Q']:.2f}"
@@ -227,5 +240,14 @@ def main():
         print("• " + s)
 
 
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    _run_cli()

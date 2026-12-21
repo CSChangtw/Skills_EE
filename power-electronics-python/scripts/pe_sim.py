@@ -17,7 +17,6 @@ pe_sim.py — DC-DC 轉換器開關模型（switched model）時域模擬，含 
 from __future__ import annotations
 import argparse
 import json
-import math
 import os
 import sys
 import numpy as np
@@ -119,7 +118,6 @@ def simulate(topo, vin, vout, R, L, C, fs, tend, esr=0.0, rL=0.0, spp=200,
 
 def summarize(res, window_periods=20, step_t=None):
     t, iL, vo = res["t"], res["iL"], res["vo"]
-    fs = res["fs"]
     n_win = int(window_periods * res["spp"])
 
     def stats(sl):
@@ -169,6 +167,17 @@ def plot(res, path, title="", step_t=None):
     return path
 
 
+
+def _emit_json(obj, dest):
+    """--json 單獨使用：輸出到畫面；--json 檔名：寫入檔案（與其他腳本一致）。"""
+    txt = json.dumps(obj, ensure_ascii=False, indent=2, default=float)
+    if dest in (None, "-", True):
+        print(txt)
+    else:
+        with open(dest, "w", encoding="utf-8") as fh:
+            fh.write(txt)
+
+
 def main():
     ap = argparse.ArgumentParser(description="DC-DC 開關模型時域模擬")
     ap.add_argument("topology", choices=["buck", "boost", "buckboost"])
@@ -185,7 +194,7 @@ def main():
     ap.add_argument("--soft-start", type=float, default=0.0, help="參考電壓爬升時間 [s]")
     ap.add_argument("--step", type=float, nargs=2, metavar=("T", "R_NEW"))
     ap.add_argument("--vin-step", type=float, nargs=2, metavar=("T", "VIN_NEW"))
-    ap.add_argument("--csv"); ap.add_argument("--plot"); ap.add_argument("--json", action="store_true")
+    ap.add_argument("--csv"); ap.add_argument("--plot"); ap.add_argument("--json", nargs="?", const="-", metavar="FILE", help="輸出 JSON：不給檔名時印在畫面")
     a = ap.parse_args()
     tend = a.tend or 300 / a.fs
     comp = None; H = a.H or 1.0
@@ -207,8 +216,20 @@ def main():
         mode = "closed-loop" if (a.pi or comp) else "open-loop"
         plot(res, a.plot, f"{a.topology} {mode}: Vin={a.vin} V, Vout*={a.vout} V, R={a.R} Ω",
              step_t=a.step[0] if a.step else (a.vin_step[0] if a.vin_step else None))
-    print(json.dumps(st, ensure_ascii=False, indent=2))
+    # 摘要一律輸出；--json 檔名時另存檔
+    if a.json and a.json != "-":
+        _emit_json(st, a.json)
+    print(json.dumps(st, ensure_ascii=False, indent=2, default=float))
+
+
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
-    main()
+    _run_cli()

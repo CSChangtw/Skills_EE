@@ -527,7 +527,10 @@ def battery(cols, required_min, end_v_cell, cells, kt=1.0, weak_mv=None):
         k_end = (below[0] if len(below) else len(t) - 1)
         vend = np.array([cols[c][k_end] for c in cell_keys])
         med = float(np.median(vend))
-        thr = (weak_mv if weak_mv is not None else 50.0) / 1e3 * (vend.mean() / 2.0 if vend.mean() > 4 else 1.0)
+        # 監測單元可能為 2 V 單體或 12 V 電池塊：以末端平均電壓 ÷ 1.9 V 估計每單元串聯單體數，門檻按比例放大
+        n_cell_unit = max(1, round(float(np.median(vend)) / 1.9))
+        thr = (weak_mv if weak_mv is not None else 50.0) / 1e3 * n_cell_unit
+        res["cells_per_unit_est"] = n_cell_unit
         for c, x in zip(cell_keys, vend):
             if med - x > thr:
                 weak.append({"cell": c, "v_end": round(float(x), 3), "below_median_mv": round((med - x) * 1e3, 1)})
@@ -931,5 +934,14 @@ def main():
         print(f"\n示範檔案與報告：{d}/（wft.csv、safety.csv、heat.csv、dis.csv、WFT_report.html、eff.png、heat.png、battery.png）")
 
 
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    _run_cli()

@@ -256,7 +256,7 @@ def run(kva=30, vph=230, f=50, vdc=800, fsw=20e3, levels=3, load="linear", pf=1.
 def main():
     ap = argparse.ArgumentParser(description="UPS 三相反流器＋LC 濾波器模擬")
     ap.add_argument("--kva", type=float, default=30); ap.add_argument("--vph", type=float, default=230)
-    ap.add_argument("--f", type=float, default=50); ap.add_argument("--vdc", type=float, default=800)
+    ap.add_argument("--f", type=float, default=60, help="輸出頻率 Hz（台灣 60）"); ap.add_argument("--vdc", type=float, default=800)
     ap.add_argument("--fsw", type=float, default=20e3); ap.add_argument("--levels", type=int, choices=[2, 3], default=3)
     ap.add_argument("--load", choices=["linear", "nonlinear", "mixed"], default="linear")
     ap.add_argument("--pf", type=float, default=1.0)
@@ -308,5 +308,14 @@ def main():
             json.dump({"lc": lc, "nl_load": nl, "analysis": _jsonable(R)}, fh, ensure_ascii=False, indent=2)
 
 
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    _run_cli()

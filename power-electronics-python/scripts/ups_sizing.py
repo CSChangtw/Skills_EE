@@ -24,6 +24,7 @@ ups_sizing.py — 高壓三相線上式 UPS 系統與電池組容量評估
 from __future__ import annotations
 import argparse
 import json
+import sys
 import math
 
 CHEM = {
@@ -215,11 +216,22 @@ def report(r):
     return "\n".join(L)
 
 
+
+def _emit_json(obj, dest):
+    """--json 單獨使用：輸出到畫面；--json 檔名：寫入檔案（與其他腳本一致）。"""
+    txt = json.dumps(obj, ensure_ascii=False, indent=2, default=float)
+    if dest in (None, "-", True):
+        print(txt)
+    else:
+        with open(dest, "w", encoding="utf-8") as fh:
+            fh.write(txt)
+
+
 def main():
     ap = argparse.ArgumentParser(description="UPS 系統與電池組容量評估")
     ap.add_argument("--kva", type=float, required=True)
     ap.add_argument("--pf", type=float, default=1.0); ap.add_argument("--load", type=float, default=1.0)
-    ap.add_argument("--vll", type=float, default=400); ap.add_argument("--f", type=float, default=50)
+    ap.add_argument("--vll", type=float, default=400); ap.add_argument("--f", type=float, default=60, help="頻率 Hz（台灣 60）")
     ap.add_argument("--eff-inv", type=float, default=0.96); ap.add_argument("--eff-rect", type=float, default=0.975)
     ap.add_argument("--chem", choices=list(CHEM), default="vrla")
     ap.add_argument("--cells", type=int); ap.add_argument("--eod", type=float)
@@ -238,7 +250,7 @@ def main():
     ap.add_argument("--rbleed", type=float); ap.add_argument("--v-safe", type=float, default=60.0)
     ap.add_argument("--r-cell", type=float, help="每 cell 內阻 Ω"); ap.add_argument("--r-ext", type=float, default=0.0)
     ap.add_argument("--h3", type=float, default=0.0, help="負載相電流 3 次諧波比（相對基波）")
-    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--json", nargs="?", const="-", metavar="FILE", help="輸出 JSON：不給檔名時印在畫面")
     a = ap.parse_args()
     table = None
     if a.wpc_table:
@@ -250,8 +262,22 @@ def main():
              a.recharge_h, 0.95, a.vll_in, a.pf_in, a.cdc, a.vdc, a.t_hold, a.vdc_min_hold, a.unbalance,
              a.rbleed, a.v_safe, a.r_cell, a.r_ext, a.h3)
     r["tref"] = f"{a.tref:g} h "
-    print(json.dumps(r, ensure_ascii=False, indent=2) if a.json else report(r))
+    if a.json:
+        _emit_json(r, a.json)
+        if a.json != "-":
+            print(report(r))
+    else:
+        print(report(r))
+
+
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
-    main()
+    _run_cli()

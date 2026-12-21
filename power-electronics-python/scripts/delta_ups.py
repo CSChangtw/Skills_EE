@@ -910,7 +910,6 @@ def load_events(path, time_col=None, msg_col=None):
                 for k in range(min(3, len(r))):
                     t = _parse_ts(r[k]) or (_parse_ts(f"{r[k]} {r[k+1]}") if k + 1 < len(r) else None)
                     if t:
-                        ti_guess = k
                         break
             if t is None:
                 continue
@@ -1175,7 +1174,6 @@ def demo_trend(days=120, seed=3):
         base = 52 + 0.09 * h / 24 + 6 * math.sin(2 * math.pi * (t.hour - 8) / 24)
         ld = [base + rng.normal(0, 1), base - 2 + rng.normal(0, 1), base + 14 + rng.normal(0, 1)]
         src = "normal"
-        bat_i = 0.0
         cap = 100.0
         rows.append({"timestamp": t.strftime("%Y-%m-%d %H:%M:%S"),
                      **{f"out_load_pct_{i+1}": round(ld[i], 1) for i in range(3)},
@@ -1368,5 +1366,14 @@ def main():
         print(f"\n=== 事件紀錄分析：{E['n']} 筆 ===\n" + fmt_findings(E["findings"]))
 
 
+def _run_cli():
+    """輸入錯誤（檔案、欄位、參數範圍）以一行訊息結束，不顯示程式追蹤。"""
+    try:
+        main()
+    except (ValueError, KeyError, FileNotFoundError) as e:
+        print(f"錯誤：{e}", file=sys.stderr)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    _run_cli()
