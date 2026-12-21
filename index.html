@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>電力電子工程技能庫 Skills_EE</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png">
+<meta property="og:image" content="https://cschangtw.github.io/Skills_EE/assets/icon/icon-512.png">
+<meta name="theme-color" content="#14213d">
+
 <meta name="description" content="power-electronics-python：給 Claude 與 Gemini 使用的電力電子工程技能，涵蓋 DC-DC 設計、UPS 系統、台達電機組、中壓與變壓器、IGBT 與資料中心 UPS 分析。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -26,6 +33,8 @@ pre,.scroll{overflow-x:auto}
 header{position:sticky;top:0;z-index:20;background:var(--head);color:#fff;border-bottom:3px solid #d9480f}
 header .bar{max-width:1240px;margin:0 auto;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:16px}
 header .brand{font-weight:700;font-size:17px;white-space:nowrap}
+header .brand{display:flex;align-items:center;gap:10px}header .brand img{width:34px;height:34px;flex:none}
+
 header .gh{color:#fff;font-size:14px;text-decoration:none;border:1px solid rgba(255,255,255,.35);padding:6px 12px;border-radius:6px;white-space:nowrap}
 nav.sec{background:var(--panel);border-bottom:1px solid var(--line)}
 nav.sec .scroll{max-width:1240px;margin:0 auto;display:flex;gap:4px;padding:6px 14px}
@@ -33,13 +42,15 @@ nav.sec a{flex:none;color:var(--ink);text-decoration:none;font-size:14.5px;paddi
 nav.sec a:hover{background:var(--bg)}
 @media(min-width:900px){nav.sec{position:sticky;top:59px;z-index:19}}
 </style>
-<header><div class="bar"><div class="brand">電力電子•Skills_EE</div><a class="gh" href="https://github.com/CSChangtw/Skills_EE">GitHub</a></div></header>
+<header><div class="bar"><div class="brand"><img src="assets/icon/logo-96.png" alt="EE Python 圖標">電力電子•Skills_EE</div><a class="gh" href="https://github.com/CSChangtw/Skills_EE">GitHub</a></div></header>
 <nav class="sec" aria-label="頁內導覽"><div class="scroll"><a href="#modules">模組</a><a href="#download">下載</a><a href="#install">快速安裝</a><a href="#req">需求與限制</a><a href="#tree">檔案結構</a><a href="manual.html">操作手冊</a></div></nav>
 
 <style>
 .hero{background:var(--head);color:#fff}
 .hero .in{max-width:1240px;margin:0 auto;padding:40px 20px 44px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:960px){.hero .in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;padding:56px 20px 60px}}
+.hero .badge{width:112px;height:112px;display:block;margin:0 0 18px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.45))}
+@media(max-width:560px){.hero .badge{width:84px;height:84px}}
 .hero h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0 0 14px;font-weight:900}
 .hero p{color:#c9d3e6;font-size:17.5px;margin:0 0 22px;max-width:36em}
 .hero p b{color:#9ec0ff}
@@ -53,6 +64,7 @@ nav.sec a:hover{background:var(--bg)}
 </style>
 <section class="hero"><div class="in">
 <div>
+<img class="badge" src="assets/icon/icon-192.png" alt="EE Python 圖標" width="112" height="112">
 <h1>電力電子工程技能庫</h1>
 <p><code style="color:#f3c28f">power-electronics-python</code> 是給 <b>Claude</b> 與 <b>Gemini</b> 使用的技能包。12 支 Python 腳本與 6 份參考文件，處理 DC-DC 設計、UPS 系統與台達電機組、中壓與變壓器、IGBT 和資料中心 UPS 的計算、模擬與診斷。</p>
 <div class="btns">

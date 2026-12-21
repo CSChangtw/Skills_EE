@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/icon/icon-192.png" width="128" alt="EE Python 圖標"></p>
+
 # Skills_EE
 
 電力電子工程技能庫。`power-electronics-python` 是給 Claude 與 Gemini 使用的技能包：12 支 Python 腳本與 6 份參考文件，處理 DC-DC 設計、UPS 系統與台達電機組、中壓與變壓器、IGBT 和資料中心 UPS 的計算、模擬與診斷。
